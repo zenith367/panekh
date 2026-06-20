@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="NayePankh Foundation — Volunteer Management System"/>
+<title>{% block title %}NayePankh Foundation{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>🕊️</text></svg>"/>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-icon">🕊️</div>
+      <span class="nav-logo-text">NayePankh</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/" class="{% if request.endpoint=='index' %}active{% endif %}">Home</a></li>
+      <li><a href="/about" class="{% if request.endpoint=='about' %}active{% endif %}">About</a></li>
+      <li><a href="/opportunities" class="{% if request.endpoint=='opportunities' %}active{% endif %}">Opportunities</a></li>
+      <li><a href="/volunteer-register" class="{% if request.endpoint=='volunteer_register' %}active{% endif %}">Volunteer</a></li>
+      <li><a href="/contact" class="{% if request.endpoint=='contact' %}active{% endif %}">Contact</a></li>
+      {% if session.role=='admin' %}<li><a href="/admin">Admin</a></li>{% endif %}
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">🌙</button>
+      {% if user %}
+        <span style="font-size:0.85rem;color:var(--text-muted);font-weight:500">Hi, {{ user.split()[0] }}</span>
+        <a href="/logout" class="btn-nav btn-nav-outline">Logout</a>
+      {% else %}
+        <a href="/login" class="btn-nav btn-nav-outline">Login</a>
+        <a href="/register" class="btn-nav btn-nav-solid">Sign Up</a>
+      {% endif %}
+      <div class="hamburger" id="hamburger" onclick="toggleNav()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#1e8a91,#145c61);border-radius:9px;display:grid;place-items:center;font-size:18px">🕊️</div>
+          <span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700">NayePankh Foundation</span>
+        </div>
+        <p>Giving wings to dreams — empowering underprivileged communities through education, healthcare, and skill development since 2015.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/opportunities">Opportunities</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Volunteer</h4>
+        <ul>
+          <li><a href="/volunteer-register">Join as Volunteer</a></li>
+          <li><a href="/register">Create Account</a></li>
+          <li><a href="/login">Login</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:info@nayepankh.org">info@nayepankh.org</a></li>
+          <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+          <li><a href="#">New Delhi, India</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="footer-divider"/>
+    <div class="footer-bottom">
+      <span>© 2024 NayePankh Foundation. All rights reserved.</span>
+      <span>Built with ❤️ for social impact</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

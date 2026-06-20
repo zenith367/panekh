@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — NayePankh Foundation{% endblock %}
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <span>🕊️ NayePankh</span>
+      <small>Admin Panel</small>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showSection('overview',this)"><span class="icon">📊</span> Overview</a></li>
+      <li><a href="#" onclick="showSection('volunteers',this)"><span class="icon">👥</span> Volunteers</a></li>
+      <li><a href="#" onclick="showSection('charts',this)"><span class="icon">📈</span> Analytics</a></li>
+      <li><a href="#" onclick="showSection('export',this)"><span class="icon">📤</span> Export Data</a></li>
+      <li style="margin-top:auto;padding-top:20px"><a href="/logout"><span class="icon">🚪</span> Logout</a></li>
+    </ul>
+    <div style="padding:20px 24px 0;font-size:0.75rem;color:rgba(255,255,255,0.35)">
+      Logged in as<br><strong style="color:rgba(255,255,255,0.6)">{{ user }}</strong>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- ── OVERVIEW ── -->
+    <div id="section-overview" class="admin-section active">
+      <div class="admin-page-title">Dashboard Overview</div>
+      <div class="admin-page-sub">Real-time volunteer statistics and activity</div>
+
+      <div class="admin-stat-grid" id="statGrid">
+        <div class="admin-stat"><div class="admin-stat-icon teal">👥</div><div><div class="admin-stat-num" id="statTotal">—</div><div class="admin-stat-label">Total Volunteers</div></div></div>
+        <div class="admin-stat"><div class="admin-stat-icon green">✅</div><div><div class="admin-stat-num" id="statActive">—</div><div class="admin-stat-label">Active Volunteers</div></div></div>
+        <div class="admin-stat"><div class="admin-stat-icon amber">🧑‍💻</div><div><div class="admin-stat-num" id="statUsers">—</div><div class="admin-stat-label">Registered Users</div></div></div>
+        <div class="admin-stat"><div class="admin-stat-icon purple">🆕</div><div><div class="admin-stat-num" id="statRecent">—</div><div class="admin-stat-label">New This Month</div></div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card"><h3>Monthly Registrations</h3><canvas id="monthlyChart" height="200"></canvas></div>
+        <div class="chart-card"><h3>Availability Breakdown</h3><canvas id="availChart" height="200"></canvas></div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:32px"><h3>Top Skills Among Volunteers</h3><canvas id="skillsChart" height="120"></canvas></div>
+    </div>
+
+    <!-- ── VOLUNTEERS ── -->
+    <div id="section-volunteers" class="admin-section">
+      <div class="admin-page-title">Volunteer Management</div>
+      <div class="admin-page-sub">Search, filter, and manage all registered volunteers</div>
+
+      <div class="search-row">
+        <input class="search-input" id="searchInput" placeholder="Search by name, email or phone…" onkeyup="if(event.key==='Enter')loadVolunteers()"/>
+        <select class="search-input" id="filterAvail" style="flex:0 0 180px">
+          <option value="">All Availability</option>
+          <option>Weekdays</option><option>Weekends</option><option>Flexible</option><option>Evenings</option>
+        </select>
+        <select class="search-input" id="filterSkill" style="flex:0 0 180px">
+          <option value="">All Skills</option>
+          <option>Teaching</option><option>Healthcare</option><option>Web Development</option>
+          <option>Design</option><option>Social Media</option><option>Finance</option>
+        </select>
+        <button class="btn-search" onclick="loadVolunteers()">🔍 Search</button>
+        <a class="btn-export" href="/api/admin/export">⬇️ Export CSV</a>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
+                <th>Skills</th><th>Availability</th><th>Status</th>
+                <th>Registered</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="volTableBody">
+              <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:40px">Loading volunteers…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)">
+          <span id="volCount" style="font-size:0.82rem;color:var(--text-muted)"></span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div id="section-charts" class="admin-section">
+      <div class="admin-page-title">Analytics & Insights</div>
+      <div class="admin-page-sub">Deeper look at volunteer data and trends</div>
+      <div class="chart-grid" style="grid-template-columns:1fr">
+        <div class="chart-card"><h3>Registration Trend (Last 6 Months)</h3><canvas id="trendChart" height="160"></canvas></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><h3>Volunteer Availability Distribution</h3><canvas id="availChart2" height="220"></canvas></div>
+        <div class="chart-card"><h3>Top Skills</h3><canvas id="skillsChart2" height="220"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ── EXPORT ── -->
+    <div id="section-export" class="admin-section">
+      <div class="admin-page-title">Export & Reports</div>
+      <div class="admin-page-sub">Download volunteer data in various formats</div>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="card" style="text-align:center">
+          <div style="font-size:48px;margin-bottom:16px">📊</div>
+          <h3>CSV Export</h3>
+          <p>Download all volunteer records as a CSV spreadsheet compatible with Excel and Google Sheets.</p>
+          <a href="/api/admin/export" class="btn-apply" style="display:inline-block;margin-top:16px">Download CSV</a>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:48px;margin-bottom:16px">📋</div>
+          <h3>Summary Report</h3>
+          <p>View a quick text summary of all key volunteer statistics and program metrics.</p>
+          <button class="btn-apply" style="margin-top:16px" onclick="showSummary()">Generate Summary</button>
+        </div>
+      </div>
+      <div id="summaryBox" class="card" style="display:none;margin-top:24px;font-family:monospace;white-space:pre-wrap;font-size:0.85rem;line-height:1.7;background:var(--gray-900);color:#4ade80;border-color:#1a3a1a"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--bg-card);border-radius:var(--radius-lg);padding:36px;max-width:380px;width:90%;box-shadow:var(--shadow-lg);text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+    <h3 style="font-family:'Playfair Display',serif;margin-bottom:8px">Delete Volunteer?</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px">This action cannot be undone. The volunteer record will be permanently removed.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button onclick="closeModal()" style="padding:10px 24px;border:1.5px solid var(--border);border-radius:8px;background:transparent;color:var(--text);cursor:pointer;font-weight:600">Cancel</button>
+      <button id="confirmDelete" style="padding:10px 24px;background:var(--danger);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600">Delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentPage = 1;
+let statsData   = {};
+let pendingDeleteId = null;
+
+// ── SECTION ROUTING ──────────────────────────────────────────
+function showSection(name, link) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  if (link) link.classList.add('active');
+  if (name === 'volunteers') loadVolunteers();
+  if (name === 'charts')     renderAnalyticsCharts();
+}
+
+// ── LOAD STATS ───────────────────────────────────────────────
+async function loadStats() {
+  const r = await fetch('/api/admin/stats');
+  statsData = await r.json();
+  document.getElementById('statTotal').textContent  = statsData.total;
+  document.getElementById('statActive').textContent = statsData.active;
+  document.getElementById('statUsers').textContent  = statsData.users;
+  document.getElementById('statRecent').textContent = statsData.recent;
+  renderOverviewCharts();
+}
+
+// ── OVERVIEW CHARTS ──────────────────────────────────────────
+function renderOverviewCharts() {
+  const teal  = '#1e8a91';
+  const amber = '#f59e0b';
+  const opts  = { responsive: true, plugins: { legend: { display: false } } };
+
+  // Monthly
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: statsData.monthly.map(m => m.month),
+      datasets: [{ data: statsData.monthly.map(m => m.count), backgroundColor: teal, borderRadius: 6 }]
+    },
+    options: { ...opts, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  // Availability doughnut
+  new Chart(document.getElementById('availChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statsData.availability.map(a => a.label),
+      datasets: [{ data: statsData.availability.map(a => a.count),
+        backgroundColor: [teal, amber, '#8b5cf6', '#10b981'], borderWidth: 0 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Skills bar
+  new Chart(document.getElementById('skillsChart'), {
+    type: 'bar',
+    data: {
+      labels: statsData.top_skills.map(s => s.skill),
+      datasets: [{ data: statsData.top_skills.map(s => s.count),
+        backgroundColor: [teal, amber, '#8b5cf6', '#10b981', '#ef4444', '#06b6d4'], borderRadius: 4 }]
+    },
+    options: { ...opts, indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+  });
+}
+
+// ── ANALYTICS CHARTS ─────────────────────────────────────────
+function renderAnalyticsCharts() {
+  if (!statsData.monthly) return;
+  const teal = '#1e8a91'; const amber = '#f59e0b';
+
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: statsData.monthly.map(m => m.month),
+      datasets: [{ data: statsData.monthly.map(m => m.count), borderColor: teal,
+        backgroundColor: 'rgba(30,138,145,0.08)', fill: true, tension: 0.4, pointRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('availChart2'), {
+    type: 'pie',
+    data: {
+      labels: statsData.availability.map(a => a.label),
+      datasets: [{ data: statsData.availability.map(a => a.count),
+        backgroundColor: [teal, amber, '#8b5cf6', '#10b981'], borderWidth: 0 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('skillsChart2'), {
+    type: 'bar',
+    data: {
+      labels: statsData.top_skills.map(s => s.skill),
+      datasets: [{ data: statsData.top_skills.map(s => s.count),
+        backgroundColor: amber, borderRadius: 4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+  });
+}
+
+// ── LOAD VOLUNTEERS TABLE ────────────────────────────────────
+async function loadVolunteers(page) {
+  currentPage = page || 1;
+  const search = document.getElementById('searchInput').value;
+  const avail  = document.getElementById('filterAvail').value;
+  const skill  = document.getElementById('filterSkill').value;
+  const params = new URLSearchParams({ search, availability: avail, skill, page: currentPage });
+  const r = await fetch('/api/admin/volunteers?' + params);
+  const d = await r.json();
+
+  const tbody = document.getElementById('volTableBody');
+  if (!d.volunteers.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:40px">No volunteers found</td></tr>';
+    document.getElementById('volCount').textContent = '0 results';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = d.volunteers.map(v => `
+    <tr>
+      <td style="color:var(--text-muted)">#${v.id}</td>
+      <td><strong>${escHtml(v.fullname)}</strong></td>
+      <td style="color:var(--text-muted)">${escHtml(v.email)}</td>
+      <td>${escHtml(v.phone)}</td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:4px">${v.skills.split(',').slice(0,3).map(s=>
+        `<span style="padding:2px 8px;background:var(--teal-100);color:var(--teal-700);border-radius:100px;font-size:0.72rem;font-weight:600">${escHtml(s.trim())}</span>`
+      ).join('')}</div></td>
+      <td>${escHtml(v.availability)}</td>
+      <td><span class="badge badge-${v.status==='active'?'active':'inactive'}">${v.status}</span></td>
+      <td style="color:var(--text-muted);font-size:0.8rem">${v.registration_date.slice(0,10)}</td>
+      <td>
+        <button class="btn-sm btn-danger" onclick="confirmDelete(${v.id})">🗑 Delete</button>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('volCount').textContent = `Showing ${d.volunteers.length} of ${d.total} volunteers`;
+
+  // Pagination
+  const pg = document.getElementById('pagination');
+  let html = '';
+  for (let i = 1; i <= d.pages; i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="loadVolunteers(${i})">${i}</button>`;
+  }
+  pg.innerHTML = html;
+}
+
+function escHtml(str) {
+  if (!str) return '—';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── DELETE FLOW ──────────────────────────────────────────────
+function confirmDelete(id) {
+  pendingDeleteId = id;
+  document.getElementById('deleteModal').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('deleteModal').style.display = 'none';
+  pendingDeleteId = null;
+}
+document.getElementById('confirmDelete').addEventListener('click', async () => {
+  if (!pendingDeleteId) return;
+  await fetch(`/api/admin/volunteers/${pendingDeleteId}`, { method: 'DELETE' });
+  closeModal();
+  loadVolunteers(currentPage);
+  loadStats();
+});
+
+// ── SUMMARY REPORT ───────────────────────────────────────────
+function showSummary() {
+  const box = document.getElementById('summaryBox');
+  box.style.display = 'block';
+  const s = statsData;
+  box.textContent = `
+╔══════════════════════════════════════╗
+║   NAYEPANKH FOUNDATION — REPORT     ║
+║   Generated: ${new Date().toLocaleString()}
+╠══════════════════════════════════════╣
+║  Total Volunteers   : ${String(s.total).padStart(6)}        ║
+║  Active Volunteers  : ${String(s.active).padStart(6)}        ║
+║  Registered Users   : ${String(s.users).padStart(6)}        ║
+║  New This Month     : ${String(s.recent).padStart(6)}        ║
+╠══════════════════════════════════════╣
+║  TOP SKILLS                          ║
+${(s.top_skills||[]).map(sk=>`║  • ${sk.skill.padEnd(22)} ${String(sk.count).padStart(3)}       ║`).join('\n')}
+╠══════════════════════════════════════╣
+║  AVAILABILITY                        ║
+${(s.availability||[]).map(a=>`║  • ${a.label.padEnd(22)} ${String(a.count).padStart(3)}       ║`).join('\n')}
+╚══════════════════════════════════════╝`;
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadStats();
+</script>
+{% endblock %}

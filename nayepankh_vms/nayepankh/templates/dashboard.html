@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — NayePankh{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="dashboard-header-inner">
+      <h1>Welcome back, {{ user.split()[0] }}! 👋</h1>
+      <p>Track your volunteer journey and contributions.</p>
+    </div>
+  </div>
+  <div class="dashboard-body">
+    <div class="stat-cards">
+      <div class="stat-card fade-up"><div class="stat-card-num">{% if volunteer %}Active{% else %}Pending{% endif %}</div><div class="stat-card-label">Volunteer Status</div></div>
+      <div class="stat-card fade-up fade-up-delay-1"><div class="stat-card-num">{{ volunteer.skills.split(',') | length if volunteer else 0 }}</div><div class="stat-card-label">Skills Listed</div></div>
+      <div class="stat-card fade-up fade-up-delay-2"><div class="stat-card-num">{{ volunteer.availability if volunteer else '—' }}</div><div class="stat-card-label">Availability</div></div>
+    </div>
+
+    {% if volunteer %}
+    <div class="card fade-up" style="margin-bottom:24px">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:20px">Your Volunteer Profile</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+        <div><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px">Full Name</div><div>{{ volunteer.fullname }}</div></div>
+        <div><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px">Email</div><div>{{ volunteer.email }}</div></div>
+        <div><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px">Phone</div><div>{{ volunteer.phone }}</div></div>
+        <div><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px">Location</div><div>{{ volunteer.address or '—' }}</div></div>
+        <div><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px">Registered</div><div>{{ volunteer.registration_date[:10] }}</div></div>
+      </div>
+      <div style="margin-top:20px"><div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:10px">Skills</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          {% for s in volunteer.skills.split(',') %}
+          <span style="padding:4px 14px;background:var(--teal-100);color:var(--teal-700);border-radius:100px;font-size:0.8rem;font-weight:600">{{ s.strip() }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card fade-up" style="text-align:center;padding:48px">
+      <div style="font-size:48px;margin-bottom:16px">🕊️</div>
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:12px">You haven't registered as a volunteer yet</h3>
+      <p style="color:var(--text-muted);margin-bottom:24px">Join our volunteer family and start making a difference today.</p>
+      <a href="/volunteer-register" class="btn-apply" style="display:inline-block">Register as Volunteer →</a>
+    </div>
+    {% endif %}
+
+    <div class="card fade-up">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:20px">Upcoming Opportunities</h3>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div style="padding:16px;border:1px solid var(--border);border-radius:10px"><span class="opp-tag">Education</span><div style="font-weight:700;margin-bottom:6px">Weekend Tutoring</div><div style="font-size:0.82rem;color:var(--text-muted)">📅 Every Saturday, 10AM–1PM</div></div>
+        <div style="padding:16px;border:1px solid var(--border);border-radius:10px"><span class="opp-tag">Healthcare</span><div style="font-weight:700;margin-bottom:6px">Health Camp</div><div style="font-size:0.82rem;color:var(--text-muted)">📅 June 22, Vasant Kunj</div></div>
+        <div style="padding:16px;border:1px solid var(--border);border-radius:10px"><span class="opp-tag">Environment</span><div style="font-weight:700;margin-bottom:6px">Tree Plantation</div><div style="font-size:0.82rem;color:var(--text-muted)">📅 June 29, Central Park</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

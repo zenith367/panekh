@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Volunteer Registration — NayePankh Foundation{% endblock %}
+{% block content %}
+<div class="form-page" style="align-items:flex-start;padding-top:90px">
+  <div class="form-box wide">
+    <div class="form-logo">
+      <div class="logo-icon">🤝</div>
+      <h2>Volunteer Registration</h2>
+      <p>Fill in your details and we will match you with the right opportunity</p>
+    </div>
+    <div id="volAlert" class="alert"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" class="form-control" id="fullname" placeholder="Your full name"/></div>
+      <div class="form-group"><label>Email Address <span class="req">*</span></label><input type="email" class="form-control" id="email" placeholder="you@example.com"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone Number <span class="req">*</span></label><input type="tel" class="form-control" id="phone" placeholder="+91 98765 43210"/></div>
+      <div class="form-group"><label>Age</label><input type="number" class="form-control" id="age" placeholder="18" min="16" max="80"/></div>
+    </div>
+    <div class="form-group"><label>Address / City</label><input type="text" class="form-control" id="address" placeholder="New Delhi, India"/></div>
+    <div class="form-group">
+      <label>Skills & Interests <span class="req">*</span></label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Teaching"> 📚 Teaching</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Healthcare"> 🏥 Healthcare</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Web Development"> 💻 Web Dev</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Design"> 🎨 Design</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Social Media"> 📱 Social Media</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Photography"> 📷 Photography</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Finance"> 💰 Finance</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Mentoring"> 🧭 Mentoring</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Music/Arts"> 🎵 Music/Arts</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="First Aid"> 🩹 First Aid</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Environment"> 🌱 Environment</label>
+        <label class="checkbox-item"><input type="checkbox" name="skills" value="Other"> ✨ Other</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Availability <span class="req">*</span></label>
+      <select class="form-control" id="availability">
+        <option value="">Select your availability</option>
+        <option value="Weekdays">Weekdays</option>
+        <option value="Weekends">Weekends</option>
+        <option value="Flexible">Flexible</option>
+        <option value="Evenings">Evenings only</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Prior Volunteer Experience</label><textarea class="form-control" id="experience" rows="3" placeholder="Briefly describe any prior volunteering or relevant experience (optional)…"></textarea></div>
+    <div class="form-group"><label>Why do you want to volunteer with us?</label><textarea class="form-control" id="motivation" rows="3" placeholder="Share your motivation and what you hope to contribute…"></textarea></div>
+    <button class="btn-submit" onclick="submitVolunteer()">Submit Registration</button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+async function submitVolunteer(){
+  const btn=document.querySelector('.btn-submit'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Submitting…';
+  const skills=[...document.querySelectorAll('input[name="skills"]:checked')].map(c=>c.value);
+  const fd=new FormData();
+  fd.append('fullname',document.getElementById('fullname').value);
+  fd.append('email',document.getElementById('email').value);
+  fd.append('phone',document.getElementById('phone').value);
+  fd.append('age',document.getElementById('age').value);
+  fd.append('address',document.getElementById('address').value);
+  fd.append('availability',document.getElementById('availability').value);
+  fd.append('experience',document.getElementById('experience').value);
+  fd.append('motivation',document.getElementById('motivation').value);
+  skills.forEach(s=>fd.append('skills',s));
+  const r=await fetch('/volunteer-register',{method:'POST',body:fd}); const d=await r.json();
+  showAlert('volAlert',d.success?'success':'error',d.message);
+  if(d.success){document.querySelector('form-box')&&document.querySelector('.form-box').scrollTo({top:0,behavior:'smooth'});}
+  btn.disabled=false; btn.textContent='Submit Registration';
+}
+</script>
+{% endblock %}

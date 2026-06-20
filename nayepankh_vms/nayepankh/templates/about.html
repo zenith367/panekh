@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}About Us — NayePankh Foundation{% endblock %}
+{% block content %}
+<div style="height:68px"></div>
+<!-- Page Hero -->
+<div style="background:linear-gradient(135deg,var(--teal-900),var(--teal-700));padding:80px 24px;text-align:center;color:white">
+  <div style="max-width:700px;margin:0 auto">
+    <div class="section-label" style="color:var(--amber-400)">Who We Are</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:16px">Our Story, Our Mission</h1>
+    <p style="color:rgba(255,255,255,0.75);font-size:1.05rem;line-height:1.7">Founded in 2015, NayePankh means "new wings" in Hindi — because we believe every person deserves the opportunity to soar.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <!-- Mission & Vision -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:80px" class="responsive-grid">
+      <div class="card fade-up" style="border-left:4px solid var(--teal-500)">
+        <div class="card-icon">🎯</div>
+        <h3>Our Mission</h3>
+        <p>To empower marginalized communities by providing access to education, healthcare, and skill-building opportunities — fostering self-reliance, dignity, and long-term social transformation.</p>
+      </div>
+      <div class="card fade-up fade-up-delay-1" style="border-left:4px solid var(--amber-500)">
+        <div class="card-icon">🌟</div>
+        <h3>Our Vision</h3>
+        <p>A India where every child can read, every family has access to healthcare, and every young person can build a sustainable livelihood — regardless of their background or circumstances.</p>
+      </div>
+    </div>
+
+    <!-- Values -->
+    <div class="section-header">
+      <div class="section-label">What Guides Us</div>
+      <h2 class="section-title">Our Core Values</h2>
+    </div>
+    <div class="card-grid" style="margin-bottom:80px">
+      <div class="card fade-up"><div class="card-icon">❤️</div><h3>Compassion</h3><p>We lead with empathy — listening first, acting second.</p></div>
+      <div class="card fade-up fade-up-delay-1"><div class="card-icon">🔍</div><h3>Transparency</h3><p>Open books, honest impact reporting, accountable governance.</p></div>
+      <div class="card fade-up fade-up-delay-2"><div class="card-icon">🤝</div><h3>Inclusion</h3><p>Every volunteer, beneficiary, and partner matters equally.</p></div>
+      <div class="card fade-up fade-up-delay-3"><div class="card-icon">📈</div><h3>Impact First</h3><p>We measure success in lives changed, not activities completed.</p></div>
+    </div>
+
+    <!-- Team -->
+    <div class="section-header centered">
+      <div class="section-label">The People Behind the Work</div>
+      <h2 class="section-title">Our Leadership Team</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card team-card fade-up"><div class="team-avatar">👩</div><div class="team-name">Priya Agarwal</div><div class="team-role">Founder & Executive Director</div></div>
+      <div class="card team-card fade-up fade-up-delay-1"><div class="team-avatar">👨</div><div class="team-name">Arjun Sharma</div><div class="team-role">Head of Volunteer Programs</div></div>
+      <div class="card team-card fade-up fade-up-delay-2"><div class="team-avatar">👩</div><div class="team-name">Meera Krishnan</div><div class="team-role">Director of Education</div></div>
+      <div class="card team-card fade-up fade-up-delay-3"><div class="team-avatar">👨</div><div class="team-name">Rohit Verma</div><div class="team-role">Head of Operations</div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+<style>.responsive-grid{} @media(max-width:700px){.responsive-grid{grid-template-columns:1fr!important}}</style>

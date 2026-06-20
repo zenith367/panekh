@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Create Account — NayePankh Foundation{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-box narrow">
+    <div class="form-logo">
+      <div class="logo-icon">🕊️</div>
+      <h2>Join NayePankh</h2>
+      <p>Create your free volunteer account</p>
+    </div>
+    <div id="regAlert" class="alert"></div>
+    <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" class="form-control" id="fullname" placeholder="Your full name"/></div>
+    <div class="form-group"><label>Email Address <span class="req">*</span></label><input type="email" class="form-control" id="email" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" class="form-control" id="password" placeholder="At least 6 characters"/></div>
+    <div class="form-group"><label>Confirm Password <span class="req">*</span></label><input type="password" class="form-control" id="confirm_password" placeholder="Repeat password"/></div>
+    <button class="btn-submit" onclick="doRegister()">Create Account</button>
+    <div class="form-footer">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+async function doRegister(){
+  const btn=document.querySelector('.btn-submit'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Creating…';
+  const fd=new FormData();
+  ['fullname','email','password','confirm_password'].forEach(f=>fd.append(f,document.getElementById(f).value));
+  const r=await fetch('/register',{method:'POST',body:fd}); const d=await r.json();
+  showAlert('regAlert',d.success?'success':'error',d.message);
+  if(d.success){setTimeout(()=>window.location.href='/login',1500);}
+  btn.disabled=false; btn.textContent='Create Account';
+}
+</script>
+{% endblock %}
